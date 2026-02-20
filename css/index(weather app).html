@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast Weather App</title>
+    <style>
+        /* CSS - The Design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #222;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            color: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        input {
+            border: 0;
+            outline: 0;
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 20px;
+            height: 45px;
+            border-radius: 30px;
+            flex: 1;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            border: 0;
+            outline: 0;
+            background: #ffdb58;
+            color: #333;
+            width: 80px;
+            height: 45px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #ffcc00;
+        }
+
+        .weather-info {
+            display: none; /* Hidden until search */
+        }
+
+        .temp {
+            font-size: 70px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .city {
+            font-size: 35px;
+            font-weight: 400;
+            margin-top: -10px;
+        }
+
+        .details {
+            margin-top: 20px;
+            font-size: 18px;
+            opacity: 0.8;
+            text-transform: capitalize;
+        }
+
+        .icon {
+            width: 100px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name..." spellcheck="false">
+            <button id="searchBtn">Go</button>
+        </div>
+
+        <div class="weather-info" id="weatherBox">
+            <img src="" id="weatherIcon" class="icon" alt="weather-icon">
+            <h1 class="temp" id="temp">--°C</h1>
+            <h2 class="city" id="cityName">City</h2>
+            <p class="details" id="condition">Cloudy</p>
+        </div>
+    </div>
+
+    <script>
+        // JS - The Logic
+        const apiKey = "0aa6bbdded92405c8cc163558260902";
+        const searchBtn = document.getElementById("searchBtn");
+        const cityInput = document.getElementById("cityInput");
+        const weatherBox = document.getElementById("weatherBox");
+
+        async function fetchWeather(city) {
+            if (!city) return alert("Please enter a city name");
+
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.error) {
+                    alert("City not found. Please try again.");
+                    return;
+                }
+
+                // Update UI with API Data
+                document.getElementById("cityName").innerText = data.location.name;
+                document.getElementById("temp").innerText = Math.round(data.current.temp_c) + "°C";
+                document.getElementById("condition").innerText = data.current.condition.text;
+                document.getElementById("weatherIcon").src = "https:" + data.current.condition.icon;
+                
+                // Show the weather box
+                weatherBox.style.display = "block";
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Something went wrong. Please check your connection.");
+            }
+        }
+
+        searchBtn.addEventListener("click", () => {
+            fetchWeather(cityInput.value);
+        });
+
+        // Search when user presses "Enter" key
+        cityInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                fetchWeather(cityInput.value);
+            }
+        });
+    </script>
+</body>
+</html>
